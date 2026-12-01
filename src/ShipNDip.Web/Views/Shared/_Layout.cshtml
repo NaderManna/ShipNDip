@@ -3,47 +3,120 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ShipNDip.Web</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <meta name="description" content="@(ViewData["Description"] ?? "ShipNDip — everyday favourites delivered across Jordan.")" />
+    <title>@(ViewData["Title"] is string t ? $"{t} · ShipNDip" : "ShipNDip — Shop it. Ship it. Dip in.")</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/ShipNDip.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ShipNDip.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+    <partial name="_Icons" />
+
+    <div class="announce">Free delivery across Jordan on orders over <strong>50 JD</strong> · Use code <strong>WELCOME10</strong> for 10% off</div>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="logo" asp-controller="Home" asp-action="Index" aria-label="ShipNDip home">
+                <span class="logo-mark"><svg class="i"><use href="#i-ship" /></svg></span>
+                <span>Ship<span class="logo-n">N</span>Dip</span>
+            </a>
+
+            <form class="search" asp-controller="Shop" asp-action="Index" method="get" role="search">
+                <svg class="i"><use href="#i-search" /></svg>
+                <input type="search" name="q" value="@Context.Request.Query["q"]" placeholder="Search earbuds, bags, coffee…" aria-label="Search products" maxlength="100" />
+                <button type="submit" aria-label="Search"><svg class="i i-sm"><use href="#i-arrow" /></svg></button>
+            </form>
+
+            <nav class="header-actions" aria-label="Account">
+                <button type="button" class="icon-btn search-toggle" aria-label="Search"><svg class="i"><use href="#i-search" /></svg></button>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="icon-btn" asp-controller="Wishlist" asp-action="Index" aria-label="Wishlist"><svg class="i"><use href="#i-heart" /></svg></a>
+                    <details class="dropdown">
+                        <summary class="icon-btn"><svg class="i"><use href="#i-user" /></svg><span class="label">Hi, @User.GetFirstName()</span></summary>
+                        <div class="dropdown-menu">
+                            <div class="dropdown-head"><strong>@User.GetFullName()</strong><span class="muted small">@User.GetEmail()</span></div>
+                            <hr />
+                            @if (User.IsAdmin())
+                            {
+                                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><svg class="i"><use href="#i-chart" /></svg>Admin dashboard</a>
+                            }
+                            <a asp-controller="Orders" asp-action="Index"><svg class="i"><use href="#i-box" /></svg>My orders</a>
+                            <a asp-controller="Wishlist" asp-action="Index"><svg class="i"><use href="#i-heart" /></svg>Wishlist</a>
+                            <a asp-controller="Account" asp-action="Index"><svg class="i"><use href="#i-user" /></svg>Account settings</a>
+                            <hr />
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit"><svg class="i"><use href="#i-logout" /></svg>Sign out</button>
+                            </form>
+                        </div>
+                    </details>
+                }
+                else
+                {
+                    <a class="icon-btn" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">
+                        <svg class="i"><use href="#i-user" /></svg><span class="label">Sign in</span>
+                    </a>
+                }
+
+                @await Component.InvokeAsync("CartBadge")
+            </nav>
+        </div>
+        @await Component.InvokeAsync("CategoryMenu")
+    </header>
+
+    <main id="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <svg class="wave" viewBox="0 0 1440 40" preserveAspectRatio="none" fill="currentColor"><path d="M0 40V22c120-14 240-20 360-14s240 24 360 22 240-20 360-24 240 8 360 14v20z" /></svg>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a class="logo" asp-controller="Home" asp-action="Index">
+                        <span class="logo-mark"><svg class="i"><use href="#i-ship" /></svg></span>
+                        <span>Ship<span class="logo-n">N</span>Dip</span>
+                    </a>
+                    <p class="small">Everyday favourites, picked with care and shipped fast to every governorate in Jordan.</p>
+                </div>
+                <div>
+                    <h4>Shop</h4>
+                    <ul>
+                        <li><a asp-controller="Shop" asp-action="Index">All products</a></li>
+                        <li><a asp-controller="Shop" asp-action="Index" asp-route-onSale="true">On sale</a></li>
+                        <li><a asp-controller="Shop" asp-action="Index" asp-route-sort="Newest">New arrivals</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <ul>
+                        <li><a asp-controller="Orders" asp-action="Index">Track orders</a></li>
+                        <li><a asp-controller="Wishlist" asp-action="Index">Wishlist</a></li>
+                        <li><a asp-controller="Account" asp-action="Index">Settings</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Help</h4>
+                    <ul>
+                        <li>Shipping: 2–4 business days</li>
+                        <li>Returns within 14 days</li>
+                        <li>Amman, Jordan</li>
                     </ul>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - ShipNDip.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="footer-bottom">
+                <span>© @DateTime.UtcNow.Year ShipNDip. A portfolio project built with ASP.NET Core.</span>
+                <div class="pay-icons"><span>VISA</span><span>MASTERCARD</span><span>CLIQ</span></div>
+            </div>
         </div>
     </footer>
+
+    <partial name="_Toasts" />
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

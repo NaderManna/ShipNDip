@@ -480,3 +480,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# ShipNDip: user-uploaded product images and local tool settings
+src/ShipNDip.Web/wwwroot/uploads/
+.claude/

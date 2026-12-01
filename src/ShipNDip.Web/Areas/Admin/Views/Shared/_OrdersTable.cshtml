@@ -1,0 +1,25 @@
+@model IReadOnlyList<OrderSummaryDto>
+@* Partial reused on the dashboard and the orders list. *@
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Status</th><th>Payment</th><th class="num">Total</th></tr></thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="7" class="muted" style="text-align:center;padding:32px">No orders found.</td></tr>
+            }
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td><a class="link" asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id">@o.OrderNumber</a></td>
+                    <td class="nowrap">@DisplayFormat.LocalDate(o.CreatedAtUtc)</td>
+                    <td><strong>@o.CustomerName</strong><div class="muted small">@o.CustomerEmail</div></td>
+                    <td>@o.ItemCount</td>
+                    <td><span class="badge @DisplayFormat.StatusCss(o.Status)">@o.Status</span></td>
+                    <td><span class="badge @DisplayFormat.PaymentCss(o.PaymentStatus)">@o.PaymentStatus</span></td>
+                    <td class="num"><strong>@DisplayFormat.Jod(o.Total)</strong></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

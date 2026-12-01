@@ -1,0 +1,24 @@
+@model OrderDetailsDto
+@{
+    ViewData["Title"] = "Order confirmed";
+}
+
+<div class="container" style="max-width:720px;padding-bottom:64px">
+    <div class="success-hero">
+        <svg class="i"><use href="#i-check" /></svg>
+        <span class="eyebrow">Payment received</span>
+        <h1 style="font-size:2.4rem;margin-top:10px">Thank you, @User.GetFirstName()!</h1>
+        <p class="muted">Your order <strong>@Model.Summary.OrderNumber</strong> is confirmed. We'll email updates to @Model.Summary.CustomerEmail.</p>
+    </div>
+    <div class="card">
+        <dl class="meta">
+            <dt>Total paid</dt><dd>@DisplayFormat.Jod(Model.Summary.Total)</dd>
+            <dt>Delivery</dt><dd>@Model.ShippingMethodName</dd>
+            <dt>Ship to</dt><dd>@Model.ShippingAddress.FullName, @Model.ShippingAddress.AddressLine1, @Model.ShippingAddress.City</dd>
+        </dl>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:24px">
+        <a class="btn btn-primary" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Summary.Id">View order</a>
+        <a class="btn btn-light" asp-controller="Shop" asp-action="Index">Keep shopping</a>
+    </div>
+</div>

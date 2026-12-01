@@ -1,0 +1,11 @@
+@model (decimal Price, decimal? CompareAtPrice, bool Large)
+@{
+    var onSale = Model.CompareAtPrice.HasValue && Model.CompareAtPrice > Model.Price;
+}
+<span class="price @(onSale ? "sale" : "") @(Model.Large ? "price-lg" : "")">
+    <span class="price-now">@DisplayFormat.Jod(Model.Price)</span>
+    @if (onSale)
+    {
+        <span class="price-was">@DisplayFormat.Jod(Model.CompareAtPrice!.Value)</span>
+    }
+</span>

@@ -1,0 +1,19 @@
+@model OrderDetailsDto
+@* Partial shared by the customer and admin order pages: line items plus totals. *@
+@foreach (var item in Model.Items)
+{
+    <div class="mini-line">
+        <div class="thumb thumb-sm"><partial name="_ProductImage" model="(item.ProductId, item.ProductName, item.ImageUrl)" /></div>
+        <div class="grow"><div class="name">@item.ProductName</div><div class="muted small">@DisplayFormat.Jod(item.UnitPrice) × @item.Quantity</div></div>
+        <strong class="small nowrap">@DisplayFormat.Jod(item.LineTotal)</strong>
+    </div>
+}
+<div class="totals" style="margin-bottom:0">
+    <div><span>Subtotal</span><span>@DisplayFormat.Jod(Model.Subtotal)</span></div>
+    @if (Model.DiscountAmount > 0)
+    {
+        <div class="discount"><span>Discount @(Model.CouponCode is null ? "" : $"({Model.CouponCode})")</span><span>−@DisplayFormat.Jod(Model.DiscountAmount)</span></div>
+    }
+    <div><span>Shipping · @Model.ShippingMethodName</span><span>@(Model.ShippingCost == 0 ? "Free" : DisplayFormat.Jod(Model.ShippingCost))</span></div>
+    <div class="grand"><span>Total</span><span>@DisplayFormat.Jod(Model.Summary.Total)</span></div>
+</div>

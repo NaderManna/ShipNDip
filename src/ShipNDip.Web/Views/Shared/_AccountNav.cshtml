@@ -1,0 +1,7 @@
+@model string
+@* Left-hand navigation shared by the customer account pages. *@
+<nav class="side-nav" aria-label="Account">
+    <a class="@(Model == "orders" ? "active" : "")" asp-controller="Orders" asp-action="Index"><svg class="i"><use href="#i-box" /></svg>Orders</a>
+    <a class="@(Model == "wishlist" ? "active" : "")" asp-controller="Wishlist" asp-action="Index"><svg class="i"><use href="#i-heart" /></svg>Wishlist</a>
+    <a class="@(Model == "settings" ? "active" : "")" asp-controller="Account" asp-action="Index"><svg class="i"><use href="#i-user" /></svg>Settings</a>
+</nav>

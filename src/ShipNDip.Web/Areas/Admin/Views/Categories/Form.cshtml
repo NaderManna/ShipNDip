@@ -1,0 +1,33 @@
+@model CategoryFormViewModel
+@{
+    var isEdit = Model.Id.HasValue;
+    var formActions = (isEdit, "Index");
+    ViewData["Title"] = isEdit ? "Edit category" : "New category";
+}
+
+<div class="page-title">
+    <div>
+        <nav class="breadcrumbs"><a asp-action="Index">Categories</a><span>/</span><span>@(isEdit ? "Edit" : "New")</span></nav>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+</div>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="card stack" style="max-width:640px">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <div class="field">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" />
+        <span class="hint">The web address (slug) is generated from the name.</span>
+        <span asp-validation-for="Name"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" rows="3"></textarea>
+        <span asp-validation-for="Description"></span>
+    </div>
+    <partial name="_FormActions" model="formActions" />
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

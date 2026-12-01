@@ -1,0 +1,15 @@
+@model IReadOnlyList<CategoryDto>
+@{
+    var active = ViewBag.ActiveSlug as string;
+    var onShop = string.Equals(Context.Request.Path.Value?.TrimEnd('/'), "/shop", StringComparison.OrdinalIgnoreCase);
+}
+<nav class="cat-nav" aria-label="Categories">
+    <ul class="container">
+        <li><a class="chip @(onShop && string.IsNullOrEmpty(active) && Context.Request.Query["onSale"] != "true" ? "active" : "")" asp-controller="Shop" asp-action="Index">All</a></li>
+        @foreach (var category in Model)
+        {
+            <li><a class="chip @(category.Slug == active ? "active" : "")" asp-controller="Shop" asp-action="Index" asp-route-category="@category.Slug">@category.Name</a></li>
+        }
+        <li><a class="chip chip-sale @(Context.Request.Query["onSale"] == "true" ? "active" : "")" asp-controller="Shop" asp-action="Index" asp-route-onSale="true"><svg class="i i-sm"><use href="#i-tag" /></svg>Sale</a></li>
+    </ul>
+</nav>

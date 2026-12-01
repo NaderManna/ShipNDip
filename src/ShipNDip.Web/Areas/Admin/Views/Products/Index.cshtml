@@ -1,0 +1,79 @@
+@model ProductListViewModel
+@{
+    ViewData["Title"] = "Products";
+    var list = Model.Products;
+}
+
+<div class="page-title">
+    <div><h1>Products</h1><p class="muted" style="margin:4px 0 0">@list.TotalCount products in your catalog</p></div>
+    <a class="btn btn-primary" asp-action="Create"><svg class="i"><use href="#i-plus" /></svg>Add product</a>
+</div>
+
+<form class="filter-bar" method="get">
+    <input class="input" type="search" name="q" value="@Model.Q" placeholder="Search products…" />
+    <select name="categoryId" data-autosubmit-change>
+        <option value="">All categories</option>
+        @foreach (var c in Model.Categories)
+        {
+            <option value="@c.Id" selected="@(c.Id == Model.CategoryId)">@c.Name</option>
+        }
+    </select>
+    <button class="btn btn-light" type="submit">Search</button>
+</form>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th>Stock</th><th>Status</th><th class="num">Actions</th></tr></thead>
+        <tbody>
+            @if (list.Items.Count == 0)
+            {
+                <tr><td colspan="6" class="muted" style="text-align:center;padding:32px">No products match your search.</td></tr>
+            }
+            @foreach (var p in list.Items)
+            {
+                <tr>
+                    <td>
+                        <div class="cell-product">
+                            <div class="thumb thumb-sm"><partial name="_ProductImage" model="(p.Id, p.Name, p.ImageUrl)" /></div>
+                            <div><strong>@p.Name</strong>@if (p.IsFeatured) {<span class="badge badge-violet" style="margin-left:6px">Featured</span>}<div class="muted small">★ @p.AverageRating.ToString("0.0") · @p.ReviewCount reviews</div></div>
+                        </div>
+                    </td>
+                    <td>@p.CategoryName</td>
+                    <td class="num"><partial name="_Price" model="(p.Price, p.CompareAtPrice, false)" /></td>
+                    <td>
+                        <form class="inline-form" asp-action="UpdateStock" asp-route-id="@p.Id" method="post">
+                            <input class="input" type="number" name="quantity" value="@p.StockQuantity" min="0" max="100000" aria-label="Stock for @p.Name" />
+                            <button class="btn btn-sm btn-light" type="submit" title="Update stock"><svg class="i i-sm"><use href="#i-check" /></svg></button>
+                        </form>
+                    </td>
+                    <td>
+                        @if (!p.IsActive)
+                        {
+                            <span class="badge badge-gray">Hidden</span>
+                        }
+                        else if (!p.IsInStock)
+                        {
+                            <span class="badge badge-red">Out of stock</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-green">Live</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="actions">
+                            @if (p.IsActive)
+                            {
+                                <a class="btn btn-sm btn-ghost btn-icon" asp-area="" asp-controller="Shop" asp-action="Details" asp-route-slug="@p.Slug" target="_blank" title="View in store"><svg class="i i-sm"><use href="#i-eye" /></svg></a>
+                            }
+                            <a class="btn btn-sm btn-ghost btn-icon" asp-action="Edit" asp-route-id="@p.Id" title="Edit"><svg class="i i-sm"><use href="#i-edit" /></svg></a>
+                            <partial name="_DeleteButton" model="(p.Id, p.Name)" />
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_Pagination" model="@((list.Page, list.TotalPages, (Func<int, string>)(n => Url.Action("Index", new { q = Model.Q, categoryId = Model.CategoryId, page = n })!)))" />

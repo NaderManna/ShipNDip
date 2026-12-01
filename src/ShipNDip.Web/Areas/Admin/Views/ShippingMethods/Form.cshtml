@@ -1,0 +1,58 @@
+@model ShippingMethodFormViewModel
+@{
+    var isEdit = Model.Id.HasValue;
+    var formActions = (isEdit, "Index");
+    ViewData["Title"] = isEdit ? $"Edit {Model.Name}" : "New shipping method";
+}
+
+<div class="page-title">
+    <div>
+        <nav class="breadcrumbs"><a asp-action="Index">Shipping</a><span>/</span><span>@(isEdit ? "Edit" : "New")</span></nav>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+</div>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="card stack" style="max-width:760px">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <div class="form-grid">
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" placeholder="Standard Delivery" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        <div class="field">
+            <label asp-for="EstimatedDelivery"></label>
+            <input asp-for="EstimatedDelivery" placeholder="2-4 business days" />
+            <span asp-validation-for="EstimatedDelivery"></span>
+        </div>
+        <div class="field full">
+            <label asp-for="Description"></label>
+            <input asp-for="Description" />
+            <span asp-validation-for="Description"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Cost"></label>
+            <input asp-for="Cost" step="0.001" min="0" />
+            <span asp-validation-for="Cost"></span>
+        </div>
+        <div class="field">
+            <label asp-for="FreeShippingThreshold"></label>
+            <input asp-for="FreeShippingThreshold" step="0.001" min="0" />
+            <span class="hint">Optional. Shipping becomes free above this order amount.</span>
+            <span asp-validation-for="FreeShippingThreshold"></span>
+        </div>
+        <div class="field">
+            <label asp-for="DisplayOrder"></label>
+            <input asp-for="DisplayOrder" min="0" />
+            <span asp-validation-for="DisplayOrder"></span>
+        </div>
+        <div class="field" style="justify-content:end">
+            <label class="check"><input asp-for="IsActive" /> Active</label>
+        </div>
+    </div>
+    <partial name="_FormActions" model="formActions" />
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

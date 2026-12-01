@@ -1,0 +1,87 @@
+@model ShopIndexViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var f = Model.Filter;
+    var products = Model.Products;
+}
+
+<div class="container page-head">
+    <nav class="breadcrumbs"><a asp-controller="Home" asp-action="Index">Home</a><span>/</span><span>Shop</span></nav>
+    <div class="row-between">
+        <h1 style="font-size:2.2rem;margin:0">@Model.Title</h1>
+        <span class="muted">@products.TotalCount @(products.TotalCount == 1 ? "product" : "products")</span>
+    </div>
+</div>
+
+<div class="container shop-layout" style="padding-top:20px">
+    <details class="filters" open>
+        <summary><span class="row"><svg class="i"><use href="#i-filter" /></svg>Filters</span><svg class="i i-sm"><use href="#i-plus" /></svg></summary>
+        <form class="filter-body" method="get" asp-action="Index">
+            <input type="hidden" name="q" value="@f.Q" />
+            <input type="hidden" name="sort" value="@f.Sort" />
+            <div class="filter-group">
+                <h4>Category</h4>
+                <ul class="filter-list">
+                    <li><a class="@(string.IsNullOrEmpty(f.Category) ? "active" : "")" asp-action="Index" asp-route-q="@f.Q">All categories</a></li>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <li><a class="@(c.Slug == f.Category ? "active" : "")" asp-action="Index" asp-route-category="@c.Slug" asp-route-q="@f.Q">@c.Name <small>@c.ProductCount</small></a></li>
+                    }
+                </ul>
+                <input type="hidden" name="category" value="@f.Category" />
+            </div>
+            <div class="filter-group">
+                <h4>Price (JD)</h4>
+                <div class="price-inputs">
+                    <input class="input" type="number" name="minPrice" value="@f.MinPrice" min="0" step="0.5" placeholder="Min" aria-label="Minimum price" />
+                    <input class="input" type="number" name="maxPrice" value="@f.MaxPrice" min="0" step="0.5" placeholder="Max" aria-label="Maximum price" />
+                </div>
+            </div>
+            <div class="filter-group stack">
+                <label class="check"><input type="checkbox" name="inStock" value="true" checked="@f.InStock" /> In stock only</label>
+                <label class="check"><input type="checkbox" name="onSale" value="true" checked="@f.OnSale" /> On sale</label>
+            </div>
+            <div class="filter-group row">
+                <button class="btn btn-sm" type="submit">Apply filters</button>
+                @if (f.HasFilters)
+                {
+                    <a class="btn btn-sm btn-ghost" asp-action="Index">Clear all</a>
+                }
+            </div>
+        </form>
+    </details>
+
+    <div>
+        <div class="toolbar">
+            <span class="muted small">
+                @if (products.TotalCount > 0)
+                {
+                    <text>Showing @((products.Page - 1) * products.PageSize + 1)–@Math.Min(products.Page * products.PageSize, products.TotalCount) of @products.TotalCount</text>
+                }
+            </span>
+            <form method="get" asp-action="Index" class="row">
+                @foreach (var pair in f.ToRouteValues(1).Where(p => p.Key is not "sort" and not "page" && p.Value is not null))
+                {
+                    <input type="hidden" name="@pair.Key" value="@pair.Value" />
+                }
+                <label class="small muted" for="sort">Sort by</label>
+                <select id="sort" name="sort" class="input" data-autosubmit-change>
+                    @foreach (var (value, label) in new[] { (ProductSort.Newest, "Newest"), (ProductSort.PriceLowToHigh, "Price: low to high"), (ProductSort.PriceHighToLow, "Price: high to low"), (ProductSort.NameAToZ, "Name: A to Z") })
+                    {
+                        <option value="@value" selected="@(f.Sort == value)">@label</option>
+                    }
+                </select>
+            </form>
+        </div>
+
+        @if (products.Items.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(("search", "No products found", "Try a different search or remove some filters.", (string?)"Clear filters", (string?)Url.Action("Index")))" />
+        }
+        else
+        {
+            <partial name="_ProductGrid" model="(products.Items, Model.WishlistIds)" />
+            <partial name="_Pagination" model="@((products.Page, products.TotalPages, (Func<int, string>)(page => Url.Action("Index", f.ToRouteValues(page))!)))" />
+        }
+    </div>
+</div>

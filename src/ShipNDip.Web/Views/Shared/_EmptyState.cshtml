@@ -1,0 +1,10 @@
+@model (string Icon, string Title, string Message, string? ActionText, string? ActionUrl)
+<div class="empty">
+    <svg class="i"><use href="#i-@Model.Icon" /></svg>
+    <h3>@Model.Title</h3>
+    <p class="muted">@Model.Message</p>
+    @if (Model.ActionText is not null)
+    {
+        <a class="btn btn-primary" href="@Model.ActionUrl">@Model.ActionText</a>
+    }
+</div>

@@ -1,0 +1,51 @@
+@model CouponListViewModel
+@{
+    ViewData["Title"] = "Coupons";
+}
+
+<div class="page-title">
+    <div><h1>Coupons</h1><p class="muted" style="margin:4px 0 0">Discount codes customers can apply at checkout.</p></div>
+    <a class="btn btn-primary" asp-action="Create"><svg class="i"><use href="#i-plus" /></svg>New coupon</a>
+</div>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>Code</th><th>Discount</th><th>Min. order</th><th>Expires</th><th>Used</th><th>Status</th><th class="num">Actions</th></tr></thead>
+        <tbody>
+            @if (Model.Coupons.Count == 0)
+            {
+                <tr><td colspan="7" class="muted" style="text-align:center;padding:32px">No coupons yet.</td></tr>
+            }
+            @foreach (var c in Model.Coupons)
+            {
+                <tr>
+                    <td><strong style="font-family:monospace;font-size:1rem">@c.Code</strong><div class="muted small">@c.Description</div></td>
+                    <td>@(c.Type == DiscountType.Percentage ? $"{c.Value:0.##}%" : DisplayFormat.Jod(c.Value))</td>
+                    <td>@(c.MinimumOrderAmount is null ? "—" : DisplayFormat.Jod(c.MinimumOrderAmount.Value))</td>
+                    <td class="nowrap">@(c.ExpiresAtUtc is null ? "Never" : DisplayFormat.LocalDate(c.ExpiresAtUtc.Value))</td>
+                    <td>@c.TimesUsed@(c.UsageLimit is null ? "" : $" / {c.UsageLimit}")</td>
+                    <td>
+                        @if (!c.IsActive)
+                        {
+                            <span class="badge badge-gray">Inactive</span>
+                        }
+                        else if (c.IsExpired)
+                        {
+                            <span class="badge badge-red">Expired</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-green">Active</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-sm btn-ghost btn-icon" asp-action="Edit" asp-route-id="@c.Id" title="Edit"><svg class="i i-sm"><use href="#i-edit" /></svg></a>
+                            <partial name="_DeleteButton" model="(c.Id, c.Code)" />
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,60 @@
+@model AccountPageViewModel
+@{
+    ViewData["Title"] = "Account settings";
+}
+
+<div class="container page-head"><h1 style="font-size:2.2rem">Account settings</h1></div>
+
+<div class="container account-layout">
+    <partial name="_AccountNav" model="@("settings")" />
+    <div>
+        <form class="card stack" asp-action="UpdateProfile" method="post">
+            <h3>Profile</h3>
+            <div class="form-grid">
+                <div class="field">
+                    <label asp-for="Profile.FullName"></label>
+                    <input asp-for="Profile.FullName" autocomplete="name" />
+                    <span asp-validation-for="Profile.FullName"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Profile.PhoneNumber"></label>
+                    <input asp-for="Profile.PhoneNumber" autocomplete="tel" placeholder="07XXXXXXXX" />
+                    <span asp-validation-for="Profile.PhoneNumber"></span>
+                </div>
+                <div class="field full">
+                    <label>Email</label>
+                    <input value="@Model.Profile.Email" disabled />
+                    <span class="hint">Your email is used to sign in and can't be changed here.</span>
+                </div>
+            </div>
+            <div><button class="btn" type="submit">Save profile</button></div>
+        </form>
+
+        <form class="card stack" asp-action="ChangePassword" method="post">
+            <h3>Change password</h3>
+            <span asp-validation-for="ChangePassword" class="field-validation-error"></span>
+            <div class="form-grid">
+                <div class="field full">
+                    <label asp-for="ChangePassword.CurrentPassword"></label>
+                    <input asp-for="ChangePassword.CurrentPassword" autocomplete="current-password" />
+                    <span asp-validation-for="ChangePassword.CurrentPassword"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="ChangePassword.NewPassword"></label>
+                    <input asp-for="ChangePassword.NewPassword" autocomplete="new-password" />
+                    <span asp-validation-for="ChangePassword.NewPassword"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="ChangePassword.ConfirmPassword"></label>
+                    <input asp-for="ChangePassword.ConfirmPassword" autocomplete="new-password" />
+                    <span asp-validation-for="ChangePassword.ConfirmPassword"></span>
+                </div>
+            </div>
+            <div><button class="btn" type="submit">Update password</button></div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

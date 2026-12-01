@@ -1,0 +1,10 @@
+@model (int Id, string Name, string? ImageUrl)
+@* Shows the product photo, or a coloured placeholder with the product's initials. *@
+@if (!string.IsNullOrEmpty(Model.ImageUrl))
+{
+    <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" />
+}
+else
+{
+    <div class="ph" style="--hue: @DisplayFormat.Hue(Model.Id)" role="img" aria-label="@Model.Name">@DisplayFormat.Initials(Model.Name)</div>
+}

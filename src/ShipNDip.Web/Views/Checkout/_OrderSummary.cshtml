@@ -1,0 +1,20 @@
+@model ShipNDip.Application.Features.Checkout.CheckoutSummaryDto
+@* Partial: line items and totals, shown on the right-hand side of the checkout page. *@
+<h3>Order summary</h3>
+@foreach (var item in Model.Cart.Items)
+{
+    <div class="mini-line">
+        <div class="thumb thumb-sm"><partial name="_ProductImage" model="(item.ProductId, item.Name, item.ImageUrl)" /></div>
+        <div class="grow"><div class="name">@item.Name</div><div class="muted small">Qty @item.Quantity</div></div>
+        <span class="small nowrap">@DisplayFormat.Jod(item.LineTotal)</span>
+    </div>
+}
+<div class="totals">
+    <div><span>Subtotal</span><span>@DisplayFormat.Jod(Model.Totals.Subtotal)</span></div>
+    @if (Model.Totals.Discount > 0)
+    {
+        <div class="discount"><span>Discount (@Model.AppliedCouponCode)</span><span>−@DisplayFormat.Jod(Model.Totals.Discount)</span></div>
+    }
+    <div><span>Shipping</span><span>@(Model.Totals.Shipping == 0 ? "Free" : DisplayFormat.Jod(Model.Totals.Shipping))</span></div>
+    <div class="grand"><span>Total</span><span>@DisplayFormat.Jod(Model.Totals.Total)</span></div>
+</div>

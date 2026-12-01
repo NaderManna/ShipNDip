@@ -1,0 +1,66 @@
+@model OrderDetailsDto
+@{
+    var o = Model.Summary;
+    var a = Model.ShippingAddress;
+    ViewData["Title"] = o.OrderNumber;
+}
+
+<div class="page-title">
+    <div>
+        <nav class="breadcrumbs"><a asp-action="Index">Orders</a><span>/</span><span>@o.OrderNumber</span></nav>
+        <h1>Order @o.OrderNumber</h1>
+        <p class="muted" style="margin:4px 0 0">Placed @DisplayFormat.LocalDateTime(o.CreatedAtUtc)</p>
+    </div>
+    <div class="row">
+        <span class="badge @DisplayFormat.StatusCss(o.Status)">@o.Status</span>
+        <span class="badge @DisplayFormat.PaymentCss(o.PaymentStatus)">@o.PaymentStatus</span>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="card">
+        <h3>Items</h3>
+        <partial name="_OrderItems" model="Model" />
+    </div>
+    <div>
+        <div class="card stack">
+            <h3>Update status</h3>
+            @if (Model.NextAllowedStatuses.Count == 0)
+            {
+                <p class="muted small" style="margin:0">This order is @o.Status.ToString().ToLowerInvariant(). No further changes are possible.</p>
+            }
+            else
+            {
+                <div class="row">
+                    @foreach (var next in Model.NextAllowedStatuses)
+                    {
+                        <form asp-action="UpdateStatus" asp-route-id="@o.Id" method="post"
+                              data-confirm="@(next == OrderStatus.Cancelled ? "Cancel this order? Stock will be returned and any payment marked as refunded." : $"Mark this order as {next}?")">
+                            <input type="hidden" name="status" value="@next" />
+                            <button class="btn btn-sm @(next == OrderStatus.Cancelled ? "btn-danger-ghost" : "btn")" type="submit">
+                                @(next == OrderStatus.Cancelled ? "Cancel order" : $"Mark as {next}")
+                            </button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+        <div class="card">
+            <h3>Customer</h3>
+            <dl class="meta">
+                <dt>Name</dt><dd>@a.FullName</dd>
+                <dt>Email</dt><dd>@o.CustomerEmail</dd>
+                <dt>Phone</dt><dd>@a.PhoneNumber</dd>
+                <dt>Address</dt><dd>@a.AddressLine1@(a.AddressLine2 is null ? "" : $", {a.AddressLine2}"), @a.City @a.PostalCode</dd>
+            </dl>
+        </div>
+        <div class="card">
+            <h3>Payment</h3>
+            <dl class="meta">
+                <dt>Status</dt><dd>@o.PaymentStatus</dd>
+                <dt>Reference</dt><dd class="small" style="word-break:break-all">@(Model.PaymentReference ?? "—")</dd>
+                <dt>Paid at</dt><dd>@(Model.PaidAtUtc is null ? "—" : DisplayFormat.LocalDateTime(Model.PaidAtUtc.Value))</dd>
+            </dl>
+        </div>
+    </div>
+</div>

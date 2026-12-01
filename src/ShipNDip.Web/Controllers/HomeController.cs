@@ -1,24 +1,31 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using ShipNDip.Web.Models;
+using ShipNDip.Application.Features.Catalog;
+using ShipNDip.Application.Features.Categories;
+using ShipNDip.Application.Features.Wishlist;
+using ShipNDip.Web.Extensions;
+using ShipNDip.Web.ViewModels;
 
 namespace ShipNDip.Web.Controllers;
 
-public class HomeController : Controller
+public sealed class HomeController(
+    ICatalogService catalog,
+    ICategoryService categories,
+    IWishlistService wishlist) : Controller
 {
-    public IActionResult Index()
+    public async Task<IActionResult> Index(CancellationToken ct)
     {
-        return View();
-    }
+        var featured = await catalog.GetFeaturedAsync(8, ct);
+        var onSale = await catalog.SearchAsync(new ProductQuery { OnSaleOnly = true, PageSize = 4 }, ct);
+        var allCategories = await categories.GetAllAsync(ct);
 
-    public IActionResult Privacy()
-    {
-        return View();
-    }
-
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        return View(new HomeViewModel
+        {
+            Featured = featured,
+            OnSale = onSale.Items,
+            Categories = allCategories.Where(c => c.ProductCount > 0).ToList(),
+            WishlistIds = User.Identity?.IsAuthenticated == true
+                ? await wishlist.GetProductIdsAsync(User.GetUserId(), ct)
+                : new HashSet<int>()
+        });
     }
 }

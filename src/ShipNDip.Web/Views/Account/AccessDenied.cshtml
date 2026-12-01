@@ -1,0 +1,8 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+<section class="section">
+    <div class="container" style="max-width:640px">
+        <partial name="_EmptyState" model="@(("lock", "Access denied", "Your account doesn't have permission to view that page.", (string?)"Back to home", (string?)Url.Action("Index", "Home")))" />
+    </div>
+</section>

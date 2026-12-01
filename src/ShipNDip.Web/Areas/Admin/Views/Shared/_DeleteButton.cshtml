@@ -1,0 +1,5 @@
+@model (int Id, string Name)
+@* A small delete form with a confirmation prompt. Posts to the current controller's Delete action. *@
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Delete “@Model.Name”? This cannot be undone.">
+    <button class="btn btn-sm btn-danger-ghost btn-icon" type="submit" aria-label="Delete @Model.Name" title="Delete"><svg class="i i-sm"><use href="#i-trash" /></svg></button>
+</form>

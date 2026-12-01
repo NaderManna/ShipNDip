@@ -1,0 +1,34 @@
+@model IReadOnlyList<ShippingMethodDto>
+@{
+    ViewData["Title"] = "Shipping";
+}
+
+<div class="page-title">
+    <div><h1>Shipping methods</h1><p class="muted" style="margin:4px 0 0">Delivery options and rates offered at checkout.</p></div>
+    <a class="btn btn-primary" asp-action="Create"><svg class="i"><use href="#i-plus" /></svg>New method</a>
+</div>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>#</th><th>Method</th><th>Delivery time</th><th class="num">Cost</th><th>Free over</th><th>Status</th><th class="num">Actions</th></tr></thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <td class="muted">@m.DisplayOrder</td>
+                    <td><strong>@m.Name</strong><div class="muted small">@m.Description</div></td>
+                    <td>@m.EstimatedDelivery</td>
+                    <td class="num">@(m.Cost == 0 ? "Free" : DisplayFormat.Jod(m.Cost))</td>
+                    <td>@(m.FreeShippingThreshold is null ? "—" : DisplayFormat.Jod(m.FreeShippingThreshold.Value))</td>
+                    <td><span class="badge @(m.IsActive ? "badge-green" : "badge-gray")">@(m.IsActive ? "Active" : "Inactive")</span></td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-sm btn-ghost btn-icon" asp-action="Edit" asp-route-id="@m.Id" title="Edit"><svg class="i i-sm"><use href="#i-edit" /></svg></a>
+                            <partial name="_DeleteButton" model="(m.Id, m.Name)" />
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

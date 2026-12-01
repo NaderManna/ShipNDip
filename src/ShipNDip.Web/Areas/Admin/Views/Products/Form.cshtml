@@ -1,0 +1,84 @@
+@model ProductFormViewModel
+@{
+    var isEdit = Model.Id.HasValue;
+    var formActions = (isEdit, "Index");
+    var previewImage = (Model.Id ?? 0, string.IsNullOrEmpty(Model.Name) ? "New" : Model.Name, Model.ExistingImageUrl);
+    ViewData["Title"] = isEdit ? $"Edit {Model.Name}" : "New product";
+}
+
+<div class="page-title">
+    <div>
+        <nav class="breadcrumbs"><a asp-action="Index">Products</a><span>/</span><span>@(isEdit ? "Edit" : "New")</span></nav>
+        <h1>@(isEdit ? Model.Name : "Add a product")</h1>
+    </div>
+</div>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="detail-grid">
+    <div class="card stack">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" placeholder="e.g. Wireless Earbuds Pro" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Description"></label>
+            <textarea asp-for="Description" rows="6"></textarea>
+            <span asp-validation-for="Description"></span>
+        </div>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Price"></label>
+                <input asp-for="Price" step="0.001" min="0" />
+                <span asp-validation-for="Price"></span>
+            </div>
+            <div class="field">
+                <label asp-for="CompareAtPrice"></label>
+                <input asp-for="CompareAtPrice" step="0.001" min="0" />
+                <span class="hint">Optional. Shows the product as on sale.</span>
+                <span asp-validation-for="CompareAtPrice"></span>
+            </div>
+            <div class="field">
+                <label asp-for="StockQuantity"></label>
+                <input asp-for="StockQuantity" min="0" />
+                <span asp-validation-for="StockQuantity"></span>
+            </div>
+            <div class="field">
+                <label asp-for="CategoryId"></label>
+                <select asp-for="CategoryId" asp-items="Model.CategoryOptions">
+                    <option value="">Select a category…</option>
+                </select>
+                <span asp-validation-for="CategoryId"></span>
+            </div>
+        </div>
+        <partial name="_FormActions" model="formActions" />
+    </div>
+
+    <div>
+        <div class="card stack">
+            <h3>Image</h3>
+            <div class="img-preview" id="img-preview">
+                <partial name="_ProductImage" model="previewImage" />
+            </div>
+            <div class="field">
+                <input asp-for="Image" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" data-image-preview="#img-preview" />
+                <span class="hint">JPG, PNG, WEBP or GIF, up to 2 MB.</span>
+                <span asp-validation-for="Image"></span>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.ExistingImageUrl))
+            {
+                <label class="check"><input asp-for="RemoveImage" /> Remove current image</label>
+            }
+            <input type="hidden" asp-for="ExistingImageUrl" />
+        </div>
+        <div class="card stack">
+            <h3>Visibility</h3>
+            <label class="check"><input asp-for="IsActive" /> Visible in store</label>
+            <label class="check"><input asp-for="IsFeatured" /> Featured on home page</label>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

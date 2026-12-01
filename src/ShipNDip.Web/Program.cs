@@ -1,29 +1,45 @@
+using ShipNDip.Application;
+using ShipNDip.Infrastructure;
+using ShipNDip.Infrastructure.Persistence.Seed;
+using ShipNDip.Web.Extensions;
+using ShipNDip.Web.Middleware;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
+// Each layer registers its own services (Dependency Injection, composed here at the "composition root").
+builder.Services
+    .AddApplication()
+    .AddInfrastructure(builder.Configuration, builder.Environment.WebRootPath)
+    .AddWeb();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+// Create / migrate the database and add sample data on startup.
+using (var scope = app.Services.CreateScope())
 {
-    app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
+    await scope.ServiceProvider.GetRequiredService<DbSeeder>().SeedAsync();
 }
 
+// HTTP pipeline
+app.UseMiddleware<ExceptionHandlingMiddleware>();       // global error handling + logging
+app.UseStatusCodePagesWithReExecute("/error/{0}");       // friendly 404 / 403 pages
+
+if (!app.Environment.IsDevelopment())
+    app.UseHsts();
+
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
-
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

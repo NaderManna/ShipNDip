@@ -1,0 +1,36 @@
+@model (int Page, int TotalPages, Func<int, string> Url)
+@* Reusable pagination. The caller supplies a function that builds the URL for a page number. *@
+@if (Model.TotalPages > 1)
+{
+    var start = Math.Max(1, Model.Page - 2);
+    var end = Math.Min(Model.TotalPages, Model.Page + 2);
+    <nav class="pagination" aria-label="Pagination">
+        @if (Model.Page > 1)
+        {
+            <a href="@Model.Url(Model.Page - 1)" aria-label="Previous page"><svg class="i i-sm"><use href="#i-back" /></svg></a>
+        }
+        else
+        {
+            <span class="disabled"><svg class="i i-sm"><use href="#i-back" /></svg></span>
+        }
+        @for (var i = start; i <= end; i++)
+        {
+            if (i == Model.Page)
+            {
+                <span class="current" aria-current="page">@i</span>
+            }
+            else
+            {
+                <a href="@Model.Url(i)">@i</a>
+            }
+        }
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a href="@Model.Url(Model.Page + 1)" aria-label="Next page"><svg class="i i-sm"><use href="#i-arrow" /></svg></a>
+        }
+        else
+        {
+            <span class="disabled"><svg class="i i-sm"><use href="#i-arrow" /></svg></span>
+        }
+    </nav>
+}

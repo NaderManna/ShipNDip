@@ -1,0 +1,14 @@
+@{
+    var success = TempData[ControllerExtensions.SuccessKey] as string;
+    var error = TempData[ControllerExtensions.ErrorKey] as string;
+}
+<div class="toasts" role="status" aria-live="polite">
+    @if (success is not null)
+    {
+        <div class="toast toast-success"><svg class="i"><use href="#i-check" /></svg><span>@success</span><button type="button" aria-label="Dismiss"><svg class="i i-sm"><use href="#i-x" /></svg></button></div>
+    }
+    @if (error is not null)
+    {
+        <div class="toast toast-error"><svg class="i"><use href="#i-alert" /></svg><span>@error</span><button type="button" aria-label="Dismiss"><svg class="i i-sm"><use href="#i-x" /></svg></button></div>
+    }
+</div>

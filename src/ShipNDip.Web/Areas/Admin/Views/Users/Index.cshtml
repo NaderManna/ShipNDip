@@ -1,0 +1,55 @@
+@model UserListViewModel
+@{
+    ViewData["Title"] = "Users";
+    var list = Model.Users;
+    var me = User.GetUserId();
+}
+
+<div class="page-title">
+    <div><h1>Users</h1><p class="muted" style="margin:4px 0 0">@list.TotalCount registered accounts</p></div>
+</div>
+
+<form class="filter-bar" method="get">
+    <input class="input" type="search" name="q" value="@Model.Q" placeholder="Search by name or email…" style="min-width:300px" />
+    <button class="btn btn-light" type="submit">Search</button>
+</form>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>User</th><th>Role</th><th>Joined</th><th>Status</th><th class="num">Actions</th></tr></thead>
+        <tbody>
+            @foreach (var u in list.Items)
+            {
+                var isMe = u.Id == me;
+                <tr>
+                    <td>
+                        <div class="row" style="flex-wrap:nowrap">
+                            <span class="avatar">@DisplayFormat.Initials(u.FullName)</span>
+                            <div><strong>@u.FullName</strong>@if (isMe) {<span class="badge" style="margin-left:6px">You</span>}<div class="muted small">@u.Email</div></div>
+                        </div>
+                    </td>
+                    <td><span class="badge @(u.IsAdmin ? "badge-violet" : "badge-gray")">@(u.IsAdmin ? "Admin" : "Customer")</span></td>
+                    <td class="nowrap">@DisplayFormat.LocalDate(u.CreatedAtUtc)</td>
+                    <td><span class="badge @(u.IsLockedOut ? "badge-red" : "badge-green")">@(u.IsLockedOut ? "Locked" : "Active")</span></td>
+                    <td>
+                        @if (!isMe)
+                        {
+                            <div class="actions">
+                                <form asp-action="SetAdmin" asp-route-id="@u.Id" method="post" data-confirm="@(u.IsAdmin ? "Remove admin access from" : "Give admin access to") @u.FullName?">
+                                    <input type="hidden" name="makeAdmin" value="@((!u.IsAdmin).ToString().ToLowerInvariant())" />
+                                    <button class="btn btn-sm btn-light" type="submit">@(u.IsAdmin ? "Remove admin" : "Make admin")</button>
+                                </form>
+                                <form asp-action="SetLocked" asp-route-id="@u.Id" method="post" data-confirm="@(u.IsLockedOut ? "Unlock" : "Lock") @u.FullName's account?">
+                                    <input type="hidden" name="locked" value="@((!u.IsLockedOut).ToString().ToLowerInvariant())" />
+                                    <button class="btn btn-sm @(u.IsLockedOut ? "btn-light" : "btn-danger-ghost")" type="submit">@(u.IsLockedOut ? "Unlock" : "Lock")</button>
+                                </form>
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_Pagination" model="@((list.Page, list.TotalPages, (Func<int, string>)(n => Url.Action("Index", new { q = Model.Q, page = n })!)))" />

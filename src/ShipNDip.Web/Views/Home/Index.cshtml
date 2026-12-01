@@ -1,8 +1,101 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model HomeViewModel
+@{
+    ViewData["Title"] = null;
+    var hero = Model.Featured.Take(3).ToList();
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <span class="eyebrow">Delivered across Jordan</span>
+            <h1>Shop it. Ship it.<br />Then <span class="dip">dip in.<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 9c30-8 60-8 98-2s70 6 98-3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" /></svg></span></h1>
+            <p class="hero-lead">Hand-picked gadgets, home goods and everyday favourites, at fair prices in JD and on your doorstep in days, from Irbid to Aqaba.</p>
+            <div class="hero-cta">
+                <a class="btn btn-primary btn-lg" asp-controller="Shop" asp-action="Index">Start shopping <svg class="i"><use href="#i-arrow" /></svg></a>
+                <a class="btn btn-light btn-lg" asp-controller="Shop" asp-action="Index" asp-route-onSale="true">See the deals</a>
+            </div>
+            <div class="hero-stats">
+                <div><strong>2–4 days</strong><span>Nationwide delivery</span></div>
+                <div><strong>14 days</strong><span>Easy returns</span></div>
+                <div><strong>4.8 ★</strong><span>Customer rating</span></div>
+            </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <div class="hero-blob"></div>
+            <div class="hero-box"><svg class="i"><use href="#i-box" /></svg></div>
+            @for (var i = 0; i < hero.Count; i++)
+            {
+                var p = hero[i];
+                <div class="float-card @(new[] { "one", "two", "three" }[i])">
+                    <partial name="_ProductImage" model="(p.Id, p.Name, p.ImageUrl)" />
+                    <div><strong>@p.Name</strong><span>@DisplayFormat.Jod(p.Price)</span></div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="container">
+    <div class="perks">
+        <div class="perk"><svg class="i"><use href="#i-truck" /></svg><div><strong>Free delivery</strong><span>On orders over 50 JD</span></div></div>
+        <div class="perk"><svg class="i"><use href="#i-shield" /></svg><div><strong>Secure checkout</strong><span>Protected card payments</span></div></div>
+        <div class="perk"><svg class="i"><use href="#i-refresh" /></svg><div><strong>Easy returns</strong><span>Within 14 days</span></div></div>
+        <div class="perk"><svg class="i"><use href="#i-chat" /></svg><div><strong>Local support</strong><span>Real people in Amman</span></div></div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div><span class="eyebrow">Browse</span><h2>Shop by category</h2></div>
+            <a class="link" asp-controller="Shop" asp-action="Index">View all →</a>
+        </div>
+        <div class="cat-grid">
+            @foreach (var category in Model.Categories)
+            {
+                <a class="cat-tile" style="--hue: @DisplayFormat.Hue(category.Id + 3)" asp-controller="Shop" asp-action="Index" asp-route-category="@category.Slug">
+                    <strong>@category.Name</strong>
+                    <span>@category.ProductCount products</span>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+@if (Model.Featured.Count > 0)
+{
+    <section class="section" style="padding-top:0">
+        <div class="container">
+            <div class="section-head">
+                <div><span class="eyebrow">Hand-picked</span><h2>Featured this week</h2></div>
+                <a class="link" asp-controller="Shop" asp-action="Index">Shop all →</a>
+            </div>
+            <partial name="_ProductGrid" model="(Model.Featured, Model.WishlistIds)" />
+        </div>
+    </section>
+}
+
+<section class="container">
+    <div class="promo">
+        <div style="position:relative;z-index:1">
+            <span class="eyebrow" style="color:var(--sun)">New here?</span>
+            <h2>Take 10% off your first order</h2>
+            <p>Create an account, add your favourites and apply the code at checkout. It's our way of saying welcome.</p>
+            <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Create an account</a>
+        </div>
+        <div class="coupon-ticket"><span class="small">Use code</span><strong>WELCOME10</strong></div>
+    </div>
+</section>
+
+@if (Model.OnSale.Count > 0)
+{
+    <section class="section">
+        <div class="container">
+            <div class="section-head">
+                <div><span class="eyebrow">Limited time</span><h2>On sale now</h2></div>
+                <a class="link" asp-controller="Shop" asp-action="Index" asp-route-onSale="true">All deals →</a>
+            </div>
+            <partial name="_ProductGrid" model="(Model.OnSale, Model.WishlistIds)" />
+        </div>
+    </section>
+}

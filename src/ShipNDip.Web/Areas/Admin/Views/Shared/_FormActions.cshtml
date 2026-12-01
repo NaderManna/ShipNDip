@@ -1,0 +1,6 @@
+@model (bool IsEdit, string CancelAction)
+@* Save / cancel buttons shared by every admin create/edit form. *@
+<div class="row" style="margin-top:8px">
+    <button class="btn btn-primary" type="submit"><svg class="i"><use href="#i-check" /></svg>@(Model.IsEdit ? "Save changes" : "Create")</button>
+    <a class="btn btn-ghost" asp-action="@Model.CancelAction">Cancel</a>
+</div>

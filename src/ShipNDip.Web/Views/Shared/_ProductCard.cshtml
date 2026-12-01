@@ -1,0 +1,49 @@
+@model (ProductSummaryDto Product, bool InWishlist)
+@{
+    var p = Model.Product;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<article class="p-card">
+    <div class="p-media">
+        <div class="p-flags">
+            @if (!p.IsInStock)
+            {
+                <span class="badge badge-ink">Sold out</span>
+            }
+            else if (p.IsOnSale)
+            {
+                <span class="badge badge-brand">−@p.DiscountPercent%</span>
+            }
+            @if (p.IsInStock && p.StockQuantity <= 5)
+            {
+                <span class="badge badge-amber">Only @p.StockQuantity left</span>
+            }
+        </div>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form class="p-wish" asp-controller="Wishlist" asp-action="Toggle" method="post">
+                <input type="hidden" name="productId" value="@p.Id" />
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button type="submit" class="@(Model.InWishlist ? "on" : "")" aria-label="@(Model.InWishlist ? "Remove from wishlist" : "Save to wishlist")">
+                    <svg class="i i-sm"><use href="#i-heart" /></svg>
+                </button>
+            </form>
+        }
+        <partial name="_ProductImage" model="(p.Id, p.Name, p.ImageUrl)" />
+    </div>
+    <div class="p-body">
+        <span class="p-cat">@p.CategoryName</span>
+        <h3 class="p-name"><a asp-controller="Shop" asp-action="Details" asp-route-slug="@p.Slug">@p.Name</a></h3>
+        <partial name="_Rating" model="(p.AverageRating, p.ReviewCount)" />
+        <div class="p-foot">
+            <partial name="_Price" model="(p.Price, p.CompareAtPrice, false)" />
+            <form asp-controller="Cart" asp-action="Add" method="post">
+                <input type="hidden" name="productId" value="@p.Id" />
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button type="submit" class="add-btn" disabled="@(!p.IsInStock)" aria-label="Add @p.Name to cart">
+                    <svg class="i"><use href="#i-plus" /></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</article>

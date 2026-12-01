@@ -1,0 +1,26 @@
+@model OrderListViewModel
+@{
+    ViewData["Title"] = "Orders";
+    var list = Model.Orders;
+}
+
+<div class="page-title">
+    <div><h1>Orders</h1><p class="muted" style="margin:4px 0 0">@list.TotalCount orders</p></div>
+</div>
+
+<div class="status-tabs">
+    <a class="chip @(Model.Status is null ? "active" : "")" asp-action="Index" asp-route-q="@Model.Q">All</a>
+    @foreach (var status in Enum.GetValues<OrderStatus>())
+    {
+        <a class="chip @(Model.Status == status ? "active" : "")" asp-action="Index" asp-route-status="@status" asp-route-q="@Model.Q">@status</a>
+    }
+</div>
+
+<form class="filter-bar" method="get">
+    <input type="hidden" name="status" value="@Model.Status" />
+    <input class="input" type="search" name="q" value="@Model.Q" placeholder="Order number, customer name or email…" style="min-width:320px" />
+    <button class="btn btn-light" type="submit">Search</button>
+</form>
+
+<partial name="_OrdersTable" model="list.Items" />
+<partial name="_Pagination" model="@((list.Page, list.TotalPages, (Func<int, string>)(n => Url.Action("Index", new { status = Model.Status, q = Model.Q, page = n })!)))" />

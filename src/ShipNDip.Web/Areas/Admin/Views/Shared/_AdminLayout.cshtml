@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>@ViewData["Title"] · ShipNDip Admin</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <partial name="_Icons" />
+    <div class="admin">
+        <aside class="admin-side">
+            <a class="logo" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <span class="logo-mark"><svg class="i"><use href="#i-ship" /></svg></span>
+                <span>Ship<span class="logo-n">N</span>Dip</span>
+                <span class="tag">ADMIN</span>
+            </a>
+            <nav class="admin-nav" aria-label="Admin">
+                <a class="@Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><svg class="i"><use href="#i-chart" /></svg>Dashboard</a>
+                <span class="group">Sales</span>
+                <a class="@Active("Orders")" asp-area="Admin" asp-controller="Orders" asp-action="Index"><svg class="i"><use href="#i-receipt" /></svg>Orders</a>
+                <a class="@Active("Coupons")" asp-area="Admin" asp-controller="Coupons" asp-action="Index"><svg class="i"><use href="#i-tag" /></svg>Coupons</a>
+                <a class="@Active("ShippingMethods")" asp-area="Admin" asp-controller="ShippingMethods" asp-action="Index"><svg class="i"><use href="#i-truck" /></svg>Shipping</a>
+                <span class="group">Catalog</span>
+                <a class="@Active("Products")" asp-area="Admin" asp-controller="Products" asp-action="Index"><svg class="i"><use href="#i-box" /></svg>Products</a>
+                <a class="@Active("Categories")" asp-area="Admin" asp-controller="Categories" asp-action="Index"><svg class="i"><use href="#i-grid" /></svg>Categories</a>
+                <a class="@Active("Reviews")" asp-area="Admin" asp-controller="Reviews" asp-action="Index"><svg class="i"><use href="#i-star" /></svg>Reviews</a>
+                <span class="group">People</span>
+                <a class="@Active("Users")" asp-area="Admin" asp-controller="Users" asp-action="Index"><svg class="i"><use href="#i-users" /></svg>Users</a>
+            </nav>
+            <div class="admin-side-foot admin-nav">
+                <a asp-area="" asp-controller="Home" asp-action="Index"><svg class="i"><use href="#i-store" /></svg>View store</a>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn-ghost btn-block" style="justify-content:flex-start;color:inherit;padding:10px 12px"><svg class="i"><use href="#i-logout" /></svg>Sign out</button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-top">
+                <button type="button" class="btn btn-light btn-icon side-toggle" data-toggle-side aria-label="Menu"><svg class="i"><use href="#i-menu" /></svg></button>
+                <span class="muted small">@DisplayFormat.LocalDate(DateTime.UtcNow)</span>
+                <span class="row"><span class="avatar">@DisplayFormat.Initials(User.GetFullName())</span><strong class="small">@User.GetFullName()</strong></span>
+            </header>
+            <main class="admin-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <partial name="_Toasts" />
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

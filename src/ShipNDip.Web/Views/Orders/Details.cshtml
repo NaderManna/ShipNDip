@@ -1,0 +1,72 @@
+@model OrderDetailsDto
+@{
+    var o = Model.Summary;
+    ViewData["Title"] = $"Order {o.OrderNumber}";
+    var steps = new[] { OrderStatus.Pending, OrderStatus.Paid, OrderStatus.Processing, OrderStatus.Shipped, OrderStatus.Delivered };
+    var reached = Array.IndexOf(steps, o.Status);
+    var a = Model.ShippingAddress;
+}
+
+<div class="container page-head">
+    <nav class="breadcrumbs"><a asp-action="Index">My orders</a><span>/</span><span>@o.OrderNumber</span></nav>
+    <div class="row-between">
+        <h1 style="font-size:2rem;margin:0">Order @o.OrderNumber</h1>
+        <span class="badge @DisplayFormat.StatusCss(o.Status)" style="font-size:.85rem">@o.Status</span>
+    </div>
+    <p class="muted">Placed on @DisplayFormat.LocalDateTime(o.CreatedAtUtc)</p>
+</div>
+
+<div class="container" style="padding-bottom:64px">
+    @if (o.Status == OrderStatus.Cancelled)
+    {
+        <div class="validation-summary-errors" style="margin-bottom:20px">This order was cancelled. Any payment has been refunded.</div>
+    }
+    else
+    {
+        <div class="card" style="margin-bottom:20px">
+            <div class="timeline">
+                @for (var i = 0; i < steps.Length; i++)
+                {
+                    <div class="t-step @(i <= reached ? "done" : "")">@steps[i]</div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="detail-grid">
+        <div class="card">
+            <h3>Items</h3>
+            <partial name="_OrderItems" model="Model" />
+        </div>
+        <div>
+            @if (o.PaymentStatus == PaymentStatus.Unpaid && o.Status == OrderStatus.Pending)
+            {
+                <div class="card">
+                    <h3>Awaiting payment</h3>
+                    <p class="muted small">Your items are reserved. Complete payment to confirm your order.</p>
+                    <form asp-controller="Checkout" asp-action="Pay" asp-route-orderId="@o.Id" method="post">
+                        <button class="btn btn-primary btn-block" type="submit"><svg class="i"><use href="#i-card" /></svg>Pay @DisplayFormat.Jod(o.Total)</button>
+                    </form>
+                </div>
+            }
+            <div class="card">
+                <h3>Delivery</h3>
+                <p style="margin:0"><strong>@a.FullName</strong><br />@a.AddressLine1@(a.AddressLine2 is null ? "" : $", {a.AddressLine2}")<br />@a.City@(a.PostalCode is null ? "" : $" {a.PostalCode}"), Jordan<br />@a.PhoneNumber</p>
+            </div>
+            <div class="card">
+                <h3>Payment</h3>
+                <span class="badge @DisplayFormat.PaymentCss(o.PaymentStatus)">@o.PaymentStatus</span>
+                @if (Model.PaidAtUtc.HasValue)
+                {
+                    <p class="muted small" style="margin:8px 0 0">Paid on @DisplayFormat.LocalDateTime(Model.PaidAtUtc.Value)</p>
+                }
+            </div>
+            @if (Model.CanBeCancelledByCustomer)
+            {
+                <form asp-action="Cancel" asp-route-id="@o.Id" method="post" data-confirm="Cancel this order? Reserved items will be released." style="margin-top:16px">
+                    <button class="btn btn-danger-ghost btn-block" type="submit">Cancel order</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

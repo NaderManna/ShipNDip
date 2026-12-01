@@ -1,0 +1,103 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    var s = Model.Summary;
+}
+
+<div class="container page-head">
+    <nav class="breadcrumbs"><a asp-controller="Cart" asp-action="Index">Cart</a><span>/</span><span>Checkout</span></nav>
+    <h1 style="font-size:2.2rem">Checkout</h1>
+</div>
+
+<form asp-action="Index" method="post" class="container checkout-layout" novalidate>
+    <div>
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors" style="margin-bottom:20px"></div>
+
+        <section class="card">
+            <div class="step"><span class="step-num">1</span><h3>Delivery address</h3></div>
+            <div class="form-grid">
+                <div class="field">
+                    <label asp-for="Form.FullName"></label>
+                    <input asp-for="Form.FullName" autocomplete="name" />
+                    <span asp-validation-for="Form.FullName"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Form.PhoneNumber"></label>
+                    <input asp-for="Form.PhoneNumber" autocomplete="tel" placeholder="07XXXXXXXX" />
+                    <span asp-validation-for="Form.PhoneNumber"></span>
+                </div>
+                <div class="field full">
+                    <label asp-for="Form.AddressLine1"></label>
+                    <input asp-for="Form.AddressLine1" autocomplete="address-line1" placeholder="Street name and building number" />
+                    <span asp-validation-for="Form.AddressLine1" data-valmsg-for="AddressLine1"></span>
+                </div>
+                <div class="field full">
+                    <label asp-for="Form.AddressLine2"></label>
+                    <input asp-for="Form.AddressLine2" autocomplete="address-line2" />
+                    <span asp-validation-for="Form.AddressLine2" data-valmsg-for="AddressLine2"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Form.City"></label>
+                    <select asp-for="Form.City" asp-items="@(new SelectList(CheckoutForm.JordanCities, Model.Form.City))"></select>
+                    <span asp-validation-for="Form.City"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Form.PostalCode"></label>
+                    <input asp-for="Form.PostalCode" autocomplete="postal-code" inputmode="numeric" />
+                    <span asp-validation-for="Form.PostalCode"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="step"><span class="step-num">2</span><h3>Shipping method</h3></div>
+            <div class="ship-options">
+                @foreach (var option in s.ShippingOptions)
+                {
+                    <label class="ship-option">
+                        <input type="radio" name="Form.ShippingMethodId" value="@option.Id" checked="@(option.Id == s.SelectedShippingMethodId)" data-autosubmit-change="refresh" />
+                        <div class="grow">
+                            <strong>@option.Name</strong>
+                            <div class="muted small">@option.EstimatedDelivery @(option.Description is null ? "" : $"· {option.Description}")</div>
+                            @if (option.FreeShippingThreshold.HasValue && !option.IsFree)
+                            {
+                                <div class="hint">Free on orders over @DisplayFormat.Jod(option.FreeShippingThreshold.Value)</div>
+                            }
+                        </div>
+                        <strong>@(option.IsFree ? "Free" : DisplayFormat.Jod(option.Cost))</strong>
+                    </label>
+                }
+            </div>
+            <span asp-validation-for="Form.ShippingMethodId"></span>
+        </section>
+
+        <section class="card">
+            <div class="step"><span class="step-num">3</span><h3>Coupon</h3></div>
+            <div class="input-group">
+                <input class="input" asp-for="Form.CouponCode" placeholder="e.g. WELCOME10" style="text-transform:uppercase" />
+                <button class="btn btn-light" type="submit" name="intent" value="refresh" formnovalidate>Apply</button>
+            </div>
+            <span asp-validation-for="Form.CouponCode" class="field-validation-error"></span>
+            @if (s.AppliedCouponCode is not null)
+            {
+                <p class="small" style="color:var(--success);margin:8px 0 0">✓ Coupon <strong>@s.AppliedCouponCode</strong> applied. You save @DisplayFormat.Jod(s.Totals.Discount).</p>
+            }
+        </section>
+    </div>
+
+    <aside class="card summary">
+        <partial name="_OrderSummary" model="s" />
+        <button class="btn btn-primary btn-block btn-lg" type="submit" name="intent" value="place">
+            <svg class="i"><use href="#i-lock" /></svg>Place order · @DisplayFormat.Jod(s.Totals.Total)
+        </button>
+        <p class="hint" style="text-align:center;margin:12px 0 0">Payments are processed securely by @Model.PaymentProvider.</p>
+        @if (Model.IsTestMode)
+        {
+            <div class="test-note" style="margin-top:12px"><svg class="i"><use href="#i-alert" /></svg><span>Test mode is on. No real money will be charged.</span></div>
+        }
+    </aside>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

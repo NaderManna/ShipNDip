@@ -1,0 +1,67 @@
+@model CouponFormViewModel
+@{
+    var isEdit = Model.Id.HasValue;
+    var formActions = (isEdit, "Index");
+    ViewData["Title"] = isEdit ? $"Edit {Model.Code}" : "New coupon";
+}
+
+<div class="page-title">
+    <div>
+        <nav class="breadcrumbs"><a asp-action="Index">Coupons</a><span>/</span><span>@(isEdit ? "Edit" : "New")</span></nav>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+</div>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="card stack" style="max-width:760px">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <div class="form-grid">
+        <div class="field">
+            <label asp-for="Code"></label>
+            <input asp-for="Code" style="text-transform:uppercase;font-family:monospace" placeholder="SUMMER20" />
+            <span asp-validation-for="Code"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Description"></label>
+            <input asp-for="Description" placeholder="Shown to customers at checkout" />
+            <span asp-validation-for="Description"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Type"></label>
+            <select asp-for="Type">
+                <option value="@DiscountType.Percentage">Percentage (%)</option>
+                <option value="@DiscountType.FixedAmount">Fixed amount (JD)</option>
+            </select>
+        </div>
+        <div class="field">
+            <label asp-for="Value"></label>
+            <input asp-for="Value" step="0.001" min="0" />
+            <span asp-validation-for="Value"></span>
+        </div>
+        <div class="field">
+            <label asp-for="MinimumOrderAmount"></label>
+            <input asp-for="MinimumOrderAmount" step="0.001" min="0" />
+            <span class="hint">Optional</span>
+            <span asp-validation-for="MinimumOrderAmount"></span>
+        </div>
+        <div class="field">
+            <label asp-for="UsageLimit"></label>
+            <input asp-for="UsageLimit" min="1" />
+            <span class="hint">Optional. Total number of orders that can use it.</span>
+            <span asp-validation-for="UsageLimit"></span>
+        </div>
+        <div class="field">
+            <label asp-for="ExpiresOn"></label>
+            <input asp-for="ExpiresOn" type="date" />
+            <span class="hint">Optional. Valid until the end of this day (Jordan time).</span>
+            <span asp-validation-for="ExpiresOn"></span>
+        </div>
+        <div class="field" style="justify-content:end">
+            <label class="check"><input asp-for="IsActive" /> Active</label>
+        </div>
+    </div>
+    <partial name="_FormActions" model="formActions" />
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

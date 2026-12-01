@@ -1,0 +1,25 @@
+@model TestPaymentViewModel
+@{
+    ViewData["Title"] = "Payment";
+}
+
+<div class="container">
+    <div class="pay-card">
+        <div class="fake-card">
+            <div class="chip-gfx"></div>
+            <div class="num">4242 4242 4242 4242</div>
+            <div class="row-between" style="margin-top:18px;font-size:.85rem;opacity:.85"><span>SHIPNDIP TEST CARD</span><span>12/30</span></div>
+        </div>
+        <div class="card stack">
+            <div class="row-between">
+                <div><span class="muted small">Order</span><div><strong>@Model.OrderNumber</strong></div></div>
+                <div style="text-align:right"><span class="muted small">Amount</span><div class="price-now">@DisplayFormat.Jod(Model.Total)</div></div>
+            </div>
+            <div class="test-note"><svg class="i"><use href="#i-alert" /></svg><span>This is a simulated payment page. Add a Stripe test key in settings to use real Stripe Checkout instead.</span></div>
+            <a class="btn btn-primary btn-block btn-lg" href="@Url.Action("Success", "Checkout", new { orderId = Model.OrderId, session_id = Model.SessionId })">
+                <svg class="i"><use href="#i-lock" /></svg>Pay @DisplayFormat.Jod(Model.Total)
+            </a>
+            <a class="btn btn-ghost btn-block" asp-action="Cancelled" asp-route-orderId="@Model.OrderId">Cancel payment</a>
+        </div>
+    </div>
+</div>

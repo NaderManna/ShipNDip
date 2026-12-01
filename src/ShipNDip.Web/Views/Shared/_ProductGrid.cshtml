@@ -1,0 +1,7 @@
+@model (IReadOnlyList<ProductSummaryDto> Products, IReadOnlySet<int> WishlistIds)
+<div class="product-grid">
+    @foreach (var product in Model.Products)
+    {
+        <partial name="_ProductCard" model="(product, Model.WishlistIds.Contains(product.Id))" />
+    }
+</div>

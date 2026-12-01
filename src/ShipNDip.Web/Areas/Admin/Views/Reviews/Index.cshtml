@@ -1,0 +1,43 @@
+@model PagedResult<AdminReviewDto>
+@{
+    ViewData["Title"] = "Reviews";
+}
+
+<div class="page-title">
+    <div><h1>Reviews</h1><p class="muted" style="margin:4px 0 0">Hide or remove reviews that break the community rules.</p></div>
+</div>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>Product</th><th>Rating</th><th>Review</th><th>Author</th><th>Status</th><th class="num">Actions</th></tr></thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="6" class="muted" style="text-align:center;padding:32px">No reviews yet.</td></tr>
+            }
+            @foreach (var r in Model.Items)
+            {
+                <tr>
+                    <td><a class="link" asp-area="" asp-controller="Shop" asp-action="Details" asp-route-slug="@r.ProductSlug" target="_blank">@r.ProductName</a></td>
+                    <td class="nowrap"><partial name="_Rating" model="((double)r.Rating, -1)" /></td>
+                    <td style="max-width:360px"><strong>@r.Title</strong><div class="muted small">@r.Comment</div></td>
+                    <td class="nowrap">@r.AuthorName<div class="muted small">@DisplayFormat.LocalDate(r.CreatedAtUtc)</div></td>
+                    <td><span class="badge @(r.IsApproved ? "badge-green" : "badge-gray")">@(r.IsApproved ? "Visible" : "Hidden")</span></td>
+                    <td>
+                        <div class="actions">
+                            <form asp-action="SetApproval" asp-route-id="@r.Id" asp-route-page="@Model.Page" method="post">
+                                <input type="hidden" name="approve" value="@((!r.IsApproved).ToString().ToLowerInvariant())" />
+                                <button class="btn btn-sm btn-ghost btn-icon" type="submit" title="@(r.IsApproved ? "Hide" : "Show")"><svg class="i i-sm"><use href="#i-@(r.IsApproved ? "eye-off" : "eye")" /></svg></button>
+                            </form>
+                            <form asp-action="Delete" asp-route-id="@r.Id" asp-route-page="@Model.Page" method="post" data-confirm="Delete this review permanently?">
+                                <button class="btn btn-sm btn-danger-ghost btn-icon" type="submit" title="Delete"><svg class="i i-sm"><use href="#i-trash" /></svg></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_Pagination" model="@((Model.Page, Model.TotalPages, (Func<int, string>)(n => Url.Action("Index", new { page = n })!)))" />

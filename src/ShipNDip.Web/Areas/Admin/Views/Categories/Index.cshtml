@@ -1,0 +1,32 @@
+@model IReadOnlyList<CategoryDto>
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<div class="page-title">
+    <div><h1>Categories</h1><p class="muted" style="margin:4px 0 0">Group products so customers can find them easily.</p></div>
+    <a class="btn btn-primary" asp-action="Create"><svg class="i"><use href="#i-plus" /></svg>Add category</a>
+</div>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>Name</th><th>Slug</th><th>Description</th><th>Products</th><th class="num">Actions</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td><strong>@c.Name</strong></td>
+                    <td class="muted">/@c.Slug</td>
+                    <td class="muted small">@c.Description</td>
+                    <td><span class="badge">@c.ProductCount</span></td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-sm btn-ghost btn-icon" asp-action="Edit" asp-route-id="@c.Id" title="Edit"><svg class="i i-sm"><use href="#i-edit" /></svg></a>
+                            <partial name="_DeleteButton" model="(c.Id, c.Name)" />
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
