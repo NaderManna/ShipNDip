@@ -118,7 +118,7 @@ Plus anti-forgery tokens on every POST, through a global `AutoValidateAntiforger
 
 ### Run it
 ```bash
-git clone <your-repo-url> ShipNDip
+git clone https://github.com/NaderManna/ShipNDip.git
 cd ShipNDip
 dotnet run --project src/ShipNDip.Web --launch-profile http
 ```
